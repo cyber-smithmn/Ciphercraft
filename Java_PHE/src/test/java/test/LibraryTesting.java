@@ -30,7 +30,7 @@ import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
-public class BasicTesting 
+public class LibraryTesting 
 {	
 	@Test
 	public void basic_DGK() throws HomomorphicException
@@ -181,9 +181,41 @@ public class BasicTesting
 	
 	
 	@Test
-	public void integration() throws HomomorphicException 
+	public void integration_test()
 	{
+		int KEY_SIZE = 1024;
 		
+		// Build DGK Keys
+		DGKKeyPairGenerator gen = null;
+		gen = new DGKKeyPairGenerator();
+		gen.initialize(KEY_SIZE, null);
+		KeyPair DGK = gen.generateKeyPair();
+		
+		// Build Paillier Keys
+		PaillierKeyPairGenerator p = new PaillierKeyPairGenerator();
+		p.initialize(KEY_SIZE, null);
+		KeyPair pe = p.generateKeyPair();
+		
+		// Build ElGamal Keys
+		ElGamalKeyPairGenerator pg = new ElGamalKeyPairGenerator();
+		// NULL -> ADDITIVE
+		// NOT NULL -> MULTIPLICATIVE
+		pg.initialize(KEY_SIZE, new SecureRandom());
+		KeyPair el_gamal = pg.generateKeyPair();
+		
+		Thread andrew = new Thread(new Bob(pe, DGK, el_gamal));
+		andrew.start();
+		Thread yujia = new Thread(new Alice());
+		yujia.start();
+		try
+		{
+			andrew.join();
+			yujia.join();
+		}
+		catch (InterruptedException e)
+		{
+			e.printStackTrace();
+		}
 	}
 
 }
